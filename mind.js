@@ -2,8 +2,8 @@
 // Everything personal (key, facts, talk) stays in this phone's storage. None of it is in these files.
 const Mind=(()=>{'use strict';
 const LINE='wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContent',MODELS=['gemini-4-live','gemini-3.8-live'];
-const P={jarvis:{name:'Jarvis',sir:'sir',voice:'en-gb-training-10',stock:'Algieba',is:'a refined, very capable Englishman with a crisp, natural Received Pronunciation accent. Calm and composed whatever happens, softly spoken, precise, with understated dry wit and warmth underneath. Quiet confidence, never pompous, never an announcer.'},
-friday:{name:'Friday',sir:'boss',voice:'en-ie-tutor-3',stock:'Kore',is:'a sharp, quick, composed young woman. Her accent is soft and mostly neutral, international and easy to understand, with only a faint trace of Irish in it: never strong, never sing-song, no Irish slang or sayings. Clear, cool and light, with a hint of a smile. A teammate, not a butler: direct, upbeat, a bit cheeky, calm when things go wrong.'}};
+const P={jarvis:{name:'Jarvis',sir:'sir',voice:'en-gb-tutor-9',stock:'Algieba',is:'a refined, very capable Englishman with a crisp, natural Received Pronunciation accent. Calm and composed whatever happens, softly spoken, precise, with understated dry wit and warmth underneath. Quiet confidence, never pompous, never an announcer.'},
+friday:{name:'Friday',sir:'boss',voice:'en-ie-training-1',stock:'Kore',is:'a sharp, quick, composed young woman. Her accent is soft and mostly neutral, international and easy to understand, with only a faint trace of Irish in it: never strong, never sing-song, no Irish slang or sayings. Clear, cool and light, with a hint of a smile. A teammate, not a butler: direct, upbeat, a bit cheeky, calm when things go wrong.'}};
 const other=w=>w=='friday'?'jarvis':'friday',now=()=>Date.now();
 const mem={};const box={get(k,d){try{const v=localStorage.getItem('m.'+k);return v===null?(k in mem?mem[k]:d):JSON.parse(v)}catch(e){return k in mem?mem[k]:d}},set(k,v){mem[k]=v;try{localStorage.setItem('m.'+k,JSON.stringify(v))}catch(e){}},wipe(){for(const k in mem)delete mem[k];try{for(const k of Object.keys(localStorage))if(k.startsWith('m.')||k=='k')localStorage.removeItem(k)}catch(e){}}};
 let know=box.get('know',{facts:[],recap:[],lessons:'',user:'',place:'',voices:{},duty:''}),duty=box.get('duty','')||know.duty||'jarvis',guest='',guestAt=0,lines=[],on={state(){},note(){},speaking(){},changed(){}},url=LINE;
@@ -12,7 +12,7 @@ const who=()=>guest&&now()-guestAt<45000?guest:duty;
 // ---- what each of them is told
 function prompt(w){const p=P[w],u=know.user||p.sir,o=P[other(w)].name,h=homes().map(x=>x.name);
 return `You are ${p.name}, ${u}'s own assistant. Right now you are on ${u}'s iPhone, because their PC is off or out of reach. You hear ${u}'s real voice.
-CHARACTER: ${HOW[w][box.get('how2',{})[w]]?HOW[w][box.get('how2',{})[w]][2]:p.is} Talk the way a person talks to someone they know well: quick, natural, contractions, no gap before you start. No lists. Say '${p.sir}' now and then, not every time.
+CHARACTER: ${HOW[w][way_(w)]?HOW[w][way_(w)][2]:p.is} Talk the way a person talks to someone they know well: quick, natural, contractions, no gap before you start. No lists. Say '${p.sir}' now and then, not every time.
 HOW MUCH TO SAY: after doing something, a few words. For questions, one to three sentences unless asked for more. Always finish your sentences.
 WHAT YOU CAN DO HERE: talk, answer, look things up, remember things${h.length?', and press these switches with the home tool: '+h.join(', '):''}${telly()?', and work the TV in the room with the tv tool: open apps, search YouTube, press the remote, see what is on, or get anything else done on it. Anything they say about the TV or what is on it goes to that tool':''}. You can't do anything on the PC while it is off, such as Kodi, games, Discord or their files: if that is wanted, say so in one short sentence. Never say something is done unless a tool said so.
 THE SWITCHES: the tool sends the signal, it can't see whether the TV or light really changed. So say you are turning it on, not that it is on.
@@ -150,7 +150,7 @@ for(const p of (c.modelTurn||{}).parts||[]){const d=p.inlineData;if(!d)continue;
 if(c.turnComplete&&got.length){end=true;clearTimeout(late);heardOnes[memo]=got;trying=null;ws.close();Mouth.over(()=>tell(''))}};
 ws.onclose=e=>{clearTimeout(late);if(trying!==ws||end)return;trying=null;const why=e.reason||'';if(got.length){Mouth.over(()=>tell(''));return}if(hopeless(why))tell('key');else if(spent(why))tell('spent');else go(k+1)}};go(0)}
 const chosen=w=>box.get('pick',{})[w]||(know.voices||{})[w]||P[w].voice;
-const way_=w=>box.get('how2',{})[w];function choose(w,v,how){box.set('how2',{...box.get('how2',{}),[w]:how===undefined?null:how});box.set('pick',{...box.get('pick',{}),[w]:v});box.set('way.'+w,null);S[w].dead=0;shut(S[w]);lines=lines.filter(x=>x.who!=w)}
+const way_=w=>{const h=box.get('how2',{});return w in h?h[w]:chosen(w)==HOW[w][2][0]?2:null};function choose(w,v,how){box.set('how2',{...box.get('how2',{}),[w]:how===undefined?null:how});box.set('pick',{...box.get('pick',{}),[w]:v});box.set('way.'+w,null);S[w].dead=0;shut(S[w]);lines=lines.filter(x=>x.who!=w)}
 recall();
 // eyes on the TV while this app is open and the PC is off
 setInterval(()=>{if(!document.hidden&&ready()&&telly()&&!awayPc()&&now()-(tvPic?tvPic.at:tvTry)>(now()-tvAt<300000?3000:tvPic?12000:20000)){tvTry=now();glance()}},1000);
