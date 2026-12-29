@@ -1,5 +1,5 @@
 // Keeps the page itself on the phone, so it opens at once. Nothing personal passes through here.
-const V='a13650fd',F=['./','index.html','mind.js','orb.wasm','dots.wasm','icon.png','manifest.webmanifest','ear.js'];
+const V='b281fddf',F=['./','index.html','mind.js','orb.wasm','dots.wasm','icon.png','manifest.webmanifest','ear.js'];
 const BIG='big-1',HEAVY=/\/(?:voice\.onnx|crowd\.bin|ort[^/]*)$/;  // large files that never change: fetched once
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(K=>Promise.all(K.filter(k=>k!=V&&k!=BIG).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
