@@ -1,0 +1,3 @@
+voice.onnx: CAM++ speaker model from the WeSpeaker project (Apache 2.0), stored smaller.
+ort*: ONNX Runtime Web, Microsoft (MIT).
+crowd.bin: averages of public sample voices, used to tell voices apart. Nobody who uses this page is in it.
